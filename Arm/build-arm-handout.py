@@ -76,7 +76,30 @@ def em(font, s):
     return sum(hmtx[cmap[ord(ch)]][0] for ch in s) / font["head"].unitsPerEm
 
 
-KEEP_LEFT = {"He loved me first", "I am His child", "He comes first", "Make Disciples", "Give Generously"}
+KEEP_LEFT = {"He loved me first", "I am His child", "Make Disciples", "Give Generously"}
+
+# The Arm's third truth (Edward, 2026-11-23: "He comes first, others next.", on the shoulder
+# line only; card c's title stays "He Comes First"). Laid out as heart-cards draws it
+# (heart-cards DECISIONS.md, 2026-11-25): two lines centred on x 5405.5, "He comes first," at
+# 440 and "others next" a little smaller (380) under it, no full stop.
+_T = ('<text x="%s" y="%s" text-anchor="middle" font-family="\'DejaVu Sans\', Arial, sans-serif" '
+      'font-size="%s" fill="black">%s</text>')
+TRUTH_C_OLD = _T % ("5202.67", "3382.0", "440", "He comes first")
+TRUTH_C_NEW = _T % ("5405.5", "3382.0", "440", "He comes first,") + "\n" + _T % ("5405.5", "3852.0", "380", "others next")
+assert arm.count(TRUTH_C_OLD) == 1
+arm = arm.replace(TRUTH_C_OLD, TRUTH_C_NEW)
+
+# Circles a, b, c where heart-cards puts them (DECISIONS.md, 2026-11-25): each ring the same
+# distance from the first letter of its line (c moved 120 units left to clear "He comes first,",
+# a and b to match), and b's letter 36 units lower, at the centre of its circle.
+for old, new in (('<circle cx="2937.0" cy="1828.0"', '<circle cx="2900.3" cy="1828.0"'),
+                 ('<text x="2937.0" y="1953.0"', '<text x="2900.3" y="1953.0"'),
+                 ('<circle cx="3093.65" cy="2528.0"', '<circle cx="3070.25" cy="2528.0"'),
+                 ('<text x="3093.65" y="2653.0"', '<text x="3070.25" y="2689.0"'),
+                 ('<circle cx="3292.0" cy="3228.0"', '<circle cx="3172.0" cy="3228.0"'),
+                 ('<text x="3292.0" y="3353.0"', '<text x="3172.0" y="3353.0"')):
+    assert arm.count(old) == 1, old
+    arm = arm.replace(old, new)
 NUDGE = {"Lord's Supper": 90}
 
 
@@ -96,7 +119,7 @@ def lift(m):
 
 arm = re.sub(r'<text [^>]*>([^<]*)</text>', lift, arm)
 arm = arm.replace("</svg>", "\n".join(labels) + "\n</svg>")
-assert len(labels) == 19, len(labels)
+assert len(labels) == 20, len(labels)
 
 # Zechariah 4:6 as the diagram's closing line: bold, re-broken into short lines, sized so
 # the longest one spans ~94% of the drawing's width, centred under it.
